@@ -170,27 +170,7 @@ npm run set-api-url -- 4000
 
 This writes the detected URL into `constants/api.ts` so the app on your phone can connect to the backend without manual edits.
 
----
 
-## Pre-push checklist
-
-Before pushing to GitHub, verify the following:
-
-- `.env` is not committed (check `git status`).
-- `.env.example` contains only placeholders and no real secrets.
-- `app.json` contains placeholder API keys (do not push real keys).
-- `package.json` scripts work locally: `npm start`, `npm run web`.
-- Backend starts: `cd backend && npm run dev`.
-- Run TypeScript check: `npx tsc --noEmit`.
-- Run backend tests (optional): `cd backend && npm test`.
-
-If all good, commit and push:
-
-```bash
-git add .
-git commit -m "chore: prepare repo for public release (docs, env examples)"
-git push origin main
-```
 
 ## 🧠 Future Enhancements
 - Push Notifications  
