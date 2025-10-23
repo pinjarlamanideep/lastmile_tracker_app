@@ -22,7 +22,7 @@ import io from 'socket.io-client';
 import Colors from '@/constants/colors';
 import { Order } from '@/constants/mockData';
 import { API_URL } from '@/constants/api';
-import { getToken } from '@/app/utils/token';
+import { getToken } from '@/app/lib/token';
 
 export default function OrderDetailsScreen() {
   const router = useRouter();

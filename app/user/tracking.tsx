@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, MapPin, Phone, Clock } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Animated,
   Pressable,
@@ -9,33 +9,174 @@ import {
   Text,
   View,
   Linking,
+  Platform,
+  Alert,
 } from 'react-native';
+import * as Location from 'expo-location';
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import { useSocket } from '../lib/useSocket';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Colors from '@/constants/colors';
 import { API_URL } from '@/constants/api';
-import { Order } from '@/constants/mockData';
+import { Order as BaseOrder } from '@/constants/mockData';
+
+interface Order extends BaseOrder {
+  lat: number;
+  lng: number;
+}
+
+type OrderStatus = 'pending' | 'picked_up' | 'on_the_way' | 'delivered';
 
 export default function TrackingScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { code } = useLocalSearchParams();
-  const [order, setOrder] = useState<Order | null>(null);
+  console.log('TrackingScreen mount, code param:', code);
+  const [order, setOrder] = useState<ExtendedOrder | null>(null);
   const pulseAnim = useState(new Animated.Value(1))[0];
+  const socket = useSocket();
+  const mapRef = useRef<MapView | null>(null);
+  const markerRef = useRef<any>(null);
+  const [currentLocation, setCurrentLocation] = useState<{lat: number, lng: number} | null>(null);
+  const [userLocation, setUserLocation] = useState<{latitude: number, longitude: number} | null>(null);
+  
+  // Handle location permissions and updates
+  useEffect(() => {
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        Alert.alert(
+          'Permission Denied',
+          'Location permission is required to show your position on the map.',
+          [{ text: 'OK' }]
+        );
+        return;
+      }
+
+      const location = await Location.getCurrentPositionAsync({});
+      setUserLocation({
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+      });
+
+      // Watch position updates
+      const subscription = await Location.watchPositionAsync(
+        {
+          accuracy: Location.Accuracy.High,
+          timeInterval: 5000,
+          distanceInterval: 10,
+        },
+        (location) => {
+          setUserLocation({
+            latitude: location.coords.latitude,
+            longitude: location.coords.longitude,
+          });
+        }
+      );
+
+      return () => {
+        subscription.remove();
+      };
+    })();
+  }, []);
 
   useEffect(() => {
     const fetchOrder = async () => {
       try {
+        console.log('Fetching order with code:', code);
+        console.log('API URL:', API_URL);
+        const res = await fetch(`${API_URL}/api/orders/code/${code}`);
+        console.log('API Response status:', res.status);
+        if (!res.ok) {
+          const text = await res.text();
+          console.error('API Error:', text);
+          return;
+        }
+        const data = await res.json();
+        console.log('API Response data:', data);
+        setOrder(data.order);
+        if (data.order.lat && data.order.lng) {
+          setCurrentLocation({ lat: data.order.lat, lng: data.order.lng });
+        }
+      } catch (err) {
+        console.error('API Call failed:', err);
+      }
+    };
+    if (code) {
+      fetchOrder();
+    } else {
+      console.warn('TrackingScreen: no code param provided');
+    }
+  }, [code]);
+
+  // Handle real-time location updates
+  useEffect(() => {
+    if (!socket || !code) return;
+
+    const handleLocationUpdate = (data: { lat: number; lng: number; status: OrderStatus }) => {
+      setCurrentLocation({ lat: data.lat, lng: data.lng });
+      
+      // Animate to new location
+      if (mapRef.current && data.lat && data.lng) {
+        mapRef.current.animateToRegion({
+          latitude: data.lat,
+          longitude: data.lng,
+          latitudeDelta: 0.02,
+          longitudeDelta: 0.02,
+        }, 1000);
+      }
+      
+      // Update order status if changed
+      setOrder(prev => prev ? { ...prev, status: data.status } : null);
+    };
+
+    const handleOrderUpdate = (data: { code: string; status: OrderStatus; lat?: number; lng?: number }) => {
+      if (data.code !== code) return;
+      
+      setOrder(prev => {
+        if (!prev) return null;
+        const updates: Partial<ExtendedOrder> = { status: data.status };
+        if (data.lat && data.lng) {
+          updates.lat = data.lat;
+          updates.lng = data.lng;
+          setCurrentLocation({ lat: data.lat, lng: data.lng });
+        }
+        return { ...prev, ...updates };
+      });
+    };
+
+    // Join the order's room
+    socket.emit('joinOrder', code);
+
+    // Listen for updates
+    socket.on('locationUpdate', handleLocationUpdate);
+    socket.on('orderUpdate', handleOrderUpdate);
+
+    // Polling fallback for unreliable connections
+    const pollInterval = setInterval(async () => {
+      try {
         const res = await fetch(`${API_URL}/api/orders/code/${code}`);
         if (!res.ok) return;
         const data = await res.json();
-        setOrder(data.order);
+        setOrder(prev => {
+          if (!prev || data.order.status !== prev.status) {
+            return data.order;
+          }
+          return prev;
+        });
       } catch (err) {
-        console.error(err);
+        console.error('Error polling order:', err);
       }
+    }, 10000); // Poll every 10 seconds
+
+    return () => {
+      socket.emit('leaveOrder', code);
+      socket.off('locationUpdate', handleLocationUpdate);
+      socket.off('orderUpdate', handleOrderUpdate);
+      clearInterval(pollInterval);
     };
-    if (code) fetchOrder();
-  }, [code]);
+  }, [socket, code, API_URL]);
 
   useEffect(() => {
     const pulse = Animated.loop(
@@ -109,25 +250,65 @@ export default function TrackingScreen() {
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.mapContainer}>
-          <View style={styles.mapPlaceholder}>
-            <View style={styles.routeLine} />
-            <View style={styles.pickupMarker}>
-              <MapPin size={24} color={Colors.primary} />
-            </View>
-            <Animated.View
-              style={[
-                styles.deliveryMarker,
-                { transform: [{ scale: pulseAnim }] },
-              ]}
-            >
-              <View style={styles.markerDot} />
-            </Animated.View>
-            <View style={styles.destinationMarker}>
-              <MapPin size={24} color={Colors.success} />
-            </View>
-          </View>
+        <MapView
+          ref={mapRef}
+          style={styles.map}
+          provider={PROVIDER_GOOGLE}
+          initialRegion={currentLocation ? {
+            latitude: currentLocation.lat,
+            longitude: currentLocation.lng,
+            latitudeDelta: 0.02,
+            longitudeDelta: 0.02,
+          } : undefined}
+        >
+          {order && (
+            <>
+              {/* Pickup location marker */}
+              <Marker
+                coordinate={{
+                  latitude: 17.6800, // Replace with actual pickup coordinates
+                  longitude: 83.1900,
+                }}
+                pinColor={Colors.primary}
+                title="Pickup Location"
+                description={order.pickupAddress}
+              />
 
-          <Pressable
+              {/* Current location marker */}
+              {currentLocation && (
+                <Marker
+                  ref={markerRef}
+                  coordinate={{
+                    latitude: currentLocation.lat,
+                    longitude: currentLocation.lng,
+                  }}
+                  title="Delivery Partner"
+                  description={order.deliveryBoyName || ''}
+                >
+                  <Animated.View
+                    style={[
+                      styles.deliveryMarker,
+                      { transform: [{ scale: pulseAnim }] },
+                    ]}
+                  >
+                    <View style={styles.markerDot} />
+                  </Animated.View>
+                </Marker>
+              )}
+
+              {/* Delivery location marker */}
+              <Marker
+                coordinate={{
+                  latitude: order.lat,
+                  longitude: order.lng,
+                }}
+                pinColor={Colors.success}
+                title="Delivery Location"
+                description={order.deliveryAddress}
+              />
+            </>
+          )}
+        </MapView>          <Pressable
             style={[styles.backButtonFloating, { top: insets.top + 20 }]}
             onPress={() => router.back()}
           >
@@ -208,7 +389,10 @@ export default function TrackingScreen() {
 
           <Pressable
             style={styles.viewDetailsButton}
-            onPress={() => router.push(`/user/status?code=${order.code}`)}
+            onPress={() => router.push({
+              pathname: '/user/status',
+              params: { code: order.code }
+            })}
           >
             <Text style={styles.viewDetailsButtonText}>View Status Timeline</Text>
           </Pressable>
@@ -218,10 +402,19 @@ export default function TrackingScreen() {
   );
 }
 
+interface ExtendedOrder extends Order {
+  lat: number;
+  lng: number;
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  map: {
+    flex: 1,
+    minHeight: 400,
   },
   mapContainer: {
     height: 400,

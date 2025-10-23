@@ -64,6 +64,24 @@ router.patch('/:id/status', auth, async (req, res, next) => {
     order.statusHistory.push({ status, timestamp: new Date().toLocaleString(), icon: 'truck' });
     await order.save();
     console.log(`Order ${req.params.id} updated successfully to ${status}`);
+    
+    // Get io instance and emit update
+    const io = req.app.get('io');
+    if (io) {
+      io.to(order.code).emit('orderUpdate', { 
+        code: order.code,
+        status,
+        lat: order.lat,
+        lng: order.lng
+      });
+      
+      // Start or stop location simulation based on status
+      const simulator = req.app.get('simulator');
+      if (simulator) {
+        simulator.updateOrderStatus(order.code, status);
+      }
+    }
+    
     res.json({ order });
   } catch (err) {
     console.error('Error updating order status:', err);

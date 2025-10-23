@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/colors';
 import { Order } from '@/constants/mockData';
 import { API_URL } from '@/constants/api';
-import { getToken } from '@/app/utils/token';
+import { getToken } from '@/app/lib/token';
 
 type FilterType = 'all' | 'pending' | 'picked_up' | 'on_the_way' | 'delivered';
 
@@ -91,7 +91,13 @@ export default function OrdersListScreen() {
         styles.orderCard,
         pressed && styles.orderCardPressed,
       ]}
-  onPress={() => router.push(`/partner/order-details?id=${(item as any)._id || item.id}`)}
+  onPress={() => {
+      const targetId = (item as any)._id || item.id;
+      router.push({
+        pathname: '/partner/order-details',
+        params: { id: targetId }
+      });
+    }}
     >
       <View style={styles.orderHeader}>
         <View style={styles.orderCodeSection}>

@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import Colors from '@/constants/colors';
 import { API_URL } from '@/constants/api';
-import { storeToken } from '@/app/utils/token';
+import { storeToken } from '@/app/lib/token';
 import Snackbar from '@/app/components/Snackbar';
 
 export default function PartnerLoginScreen() {

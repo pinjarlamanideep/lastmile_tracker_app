@@ -1,5 +1,5 @@
 import { API_URL } from '../../constants/api';
-import { getToken } from './token';
+import { getToken } from '../lib/token';
 
 type RequestOptions = RequestInit & { timeoutMs?: number };
 

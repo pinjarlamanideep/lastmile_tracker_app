@@ -1,51 +1,124 @@
 [
   {
-    "code": "1234",
-    "customerName": "Precious Felix",
-    "customerPhone": "+234 801 234 5678",
-    "deliveryAddress": "Lag, NG",
-    "pickupAddress": "Abj, NG",
-    "status": "on_the_way",
-    "eta": "15 mins",
-    "deliveryBoyName": "John Doe",
-    "deliveryBoyPhone": "+234 802 345 6789",
-    "items": "Amazon Items",
-    "weight": "3kg",
-    "instructions": "Please call when you are here",
-    "statusHistory": [
-      { "status": "Order Placed", "timestamp": "21 May 2024, 9:00 AM", "icon": "clock" },
-      { "status": "Order Confirmed", "timestamp": "21 May 2024, 9:15 AM", "icon": "check-circle" },
-      { "status": "Order Picked up", "timestamp": "21 May 2024, 10:15 AM", "icon": "package" },
-      { "status": "On the Way", "timestamp": "21 May 2024, 10:30 AM", "icon": "truck" }
-    ]
-  },
-  {
-    "code": "5678",
-    "customerName": "Sarah Johnson",
-    "customerPhone": "+234 803 456 7890",
-    "deliveryAddress": "Victoria Island, Lagos",
-    "pickupAddress": "Ikeja, Lagos",
-    "status": "picked_up",
+    "code": "VZ2510",
+    "customerName": "Rajesh Kumar",
+    "customerPhone": "+91 94941 23456",
+    "deliveryAddress": "Plot 45, MVP Colony, Sector 4, Visakhapatnam - 530017",
+    "pickupAddress": "Amazon Hub, Gajuwaka Industrial Area, Visakhapatnam - 530026",
+    "status": "in_transit",
     "eta": "25 mins",
-    "items": "Electronics Package",
-    "weight": "5kg",
+    "deliveryBoyName": "Suresh Reddy",
+    "deliveryBoyPhone": "+91 82473 98765",
+    "items": "Amazon Package - Electronics",
+    "weight": "2.5kg",
+    "instructions": "Please call once reached, gate code: 2256",
+    "lat": 17.7443,
+    "lng": 83.3361,
     "statusHistory": [
-      { "status": "Order Placed", "timestamp": "21 May 2024, 11:00 AM", "icon": "clock" },
-      { "status": "Order Picked up", "timestamp": "21 May 2024, 11:30 AM", "icon": "package" }
+      { "status": "Order Placed", "timestamp": "23 Oct 2025, 9:15 AM", "icon": "clock" },
+      { "status": "Order Confirmed", "timestamp": "23 Oct 2025, 9:30 AM", "icon": "check-circle" },
+      { "status": "Picked up", "timestamp": "23 Oct 2025, 10:45 AM", "icon": "package" },
+      { "status": "In Transit", "timestamp": "23 Oct 2025, 11:00 AM", "icon": "truck" }
     ]
   },
   {
-    "code": "9012",
-    "customerName": "Michael Chen",
-    "customerPhone": "+234 804 567 8901",
-    "deliveryAddress": "Lekki Phase 1, Lagos",
-    "pickupAddress": "Yaba, Lagos",
+    "code": "VZ2511",
+    "customerName": "Priya Sharma",
+    "customerPhone": "+91 89195 67890",
+    "deliveryAddress": "Beach Road Complex, RK Beach, Visakhapatnam - 530002",
+    "pickupAddress": "Fresh Market Grocers, Dwaraka Nagar, Visakhapatnam - 530016",
+    "status": "picked_up",
+    "eta": "40 mins",
+    "deliveryBoyName": "Ravi Kumar",
+    "deliveryBoyPhone": "+91 77995 12345",
+    "items": "Grocery Order - Fresh Vegetables and Fruits",
+    "weight": "4kg",
+    "instructions": "Leave with security if unavailable",
+    "lat": 17.7106,
+    "lng": 83.3167,
+    "statusHistory": [
+      { "status": "Order Placed", "timestamp": "23 Oct 2025, 10:30 AM", "icon": "clock" },
+      { "status": "Order Confirmed", "timestamp": "23 Oct 2025, 10:45 AM", "icon": "check-circle" },
+      { "status": "Picked up", "timestamp": "23 Oct 2025, 11:15 AM", "icon": "package" }
+    ]
+  },
+  {
+    "code": "VZ2512",
+    "customerName": "Srinivas Rao",
+    "customerPhone": "+91 95502 34567",
+    "deliveryAddress": "Flat 304, Sea View Apartments, Maddilapalem, Visakhapatnam - 530013",
+    "pickupAddress": "Paradise Biryani, Dwaraka Nagar, Visakhapatnam - 530016",
+    "status": "pending",
+    "eta": "35 mins",
+    "items": "Food Order - Special Lunch Package",
+    "weight": "1.5kg",
+    "instructions": "Hot food, please deliver quickly",
+    "lat": 17.7400,
+    "lng": 83.3200,
+    "statusHistory": [
+      { "status": "Order Placed", "timestamp": "23 Oct 2025, 11:45 AM", "icon": "clock" }
+    ]
+  },
+  {
+    "code": "VZ2513",
+    "customerName": "Anita Patel",
+    "customerPhone": "+91 86395 78901",
+    "deliveryAddress": "23-15-16, Arilova Layout, Visakhapatnam - 530040",
+    "pickupAddress": "Apollo Pharmacy, Dwaraka Nagar, Visakhapatnam - 530016",
+    "status": "delivered",
+    "eta": "0 mins",
+    "deliveryBoyName": "Krishna Murthy",
+    "deliveryBoyPhone": "+91 91823 45678",
+    "items": "Medical Supplies",
+    "weight": "0.5kg",
+    "instructions": "Priority Delivery - Medical Items",
+    "lat": 17.7745,
+    "lng": 83.3029,
+    "statusHistory": [
+      { "status": "Order Placed", "timestamp": "23 Oct 2025, 8:00 AM", "icon": "clock" },
+      { "status": "Order Confirmed", "timestamp": "23 Oct 2025, 8:05 AM", "icon": "check-circle" },
+      { "status": "Picked up", "timestamp": "23 Oct 2025, 8:15 AM", "icon": "package" },
+      { "status": "In Transit", "timestamp": "23 Oct 2025, 8:25 AM", "icon": "truck" },
+      { "status": "Delivered", "timestamp": "23 Oct 2025, 8:45 AM", "icon": "check-circle" }
+    ]
+  },
+  {
+    "code": "VZ2514",
+    "customerName": "Venkatesh Iyer",
+    "customerPhone": "+91 99482 12345",
+    "deliveryAddress": "Shop 12, Temple Street, Simhachalam, Visakhapatnam - 530028",
+    "pickupAddress": "Croma Store, Dwaraka Nagar, Visakhapatnam - 530016",
+    "status": "in_transit",
+    "eta": "15 mins",
+    "deliveryBoyName": "Mohammed Ali",
+    "deliveryBoyPhone": "+91 81062 34567",
+    "items": "Electronics Package - Smart TV",
+    "weight": "15kg",
+    "instructions": "Handle with care, signature required",
+    "lat": 17.7700,
+    "lng": 83.2250,
+    "statusHistory": [
+      { "status": "Order Placed", "timestamp": "23 Oct 2025, 10:00 AM", "icon": "clock" },
+      { "status": "Order Confirmed", "timestamp": "23 Oct 2025, 10:15 AM", "icon": "check-circle" },
+      { "status": "Picked up", "timestamp": "23 Oct 2025, 10:45 AM", "icon": "package" },
+      { "status": "In Transit", "timestamp": "23 Oct 2025, 11:00 AM", "icon": "truck" }
+    ]
+  },
+  {
+    "code": "VZ2515",
+    "customerName": "Lakshmi Devi",
+    "customerPhone": "+91 70951 23456",
+    "deliveryAddress": "Plot 78, Industrial Area, Gajuwaka, Visakhapatnam - 530026",
+    "pickupAddress": "Speed Post Office, Dwaraka Nagar, Visakhapatnam - 530016",
     "status": "pending",
     "eta": "45 mins",
-    "items": "Books and Documents",
-    "weight": "2kg",
+    "items": "Important Documents - Legal Papers",
+    "weight": "0.2kg",
+    "instructions": "Confidential documents, deliver to addressee only",
+    "lat": 17.6800,
+    "lng": 83.1900,
     "statusHistory": [
-      { "status": "Order Placed", "timestamp": "21 May 2024, 12:00 PM", "icon": "clock" }
+      { "status": "Order Placed", "timestamp": "23 Oct 2025, 11:30 AM", "icon": "clock" }
     ]
   }
 ]

@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "LastMile Tracker",
+    "slug": "lastmiletracker-app",
+    "version": "1.0.0",
+    "scheme": "lastmile",
+    "orientation": "portrait",
+  "icon": "./assets/images/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lastmile.tracker",
+      "config": {
+        "googleMapsApiKey": "AIzaSyD4E0soptdCK0bQMtVmG8Hs25lFhi8Zdhc"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.lastmile.tracker",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyD4E0soptdCK0bQMtVmG8Hs25lFhi8Zdhc"
+        }
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow LastMile Tracker to use your location."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "fc8cc4c5-20c4-4543-bce5-e826803028b8"
+      }
+    }
+  }
+}

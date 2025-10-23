@@ -18,9 +18,21 @@ export default function EnterCodeScreen() {
   const [code, setCode] = useState('');
 
   const handleTrack = () => {
-    if (code.trim()) {
-      console.log('Tracking order:', code);
-      router.push(`/user/tracking?code=${code}`);
+    if (!code.trim()) return;
+    const normalized = code.trim();
+    console.log('Tracking order:', normalized);
+    try {
+      router.push({
+        pathname: '/user/tracking',
+        params: { code: normalized }
+      });
+    } catch (err) {
+      console.error('Navigation failed:', err);
+      // Fallback to string-based navigation
+      router.push({
+        pathname: '/user/tracking',
+        params: { code: normalized }
+      });
     }
   };
 
@@ -51,27 +63,34 @@ export default function EnterCodeScreen() {
               <Search size={20} color={Colors.textSecondary} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder="Enter 4-digit code (e.g., 1234)"
+                placeholder="Enter code (e.g., A1B2C3)"
                 placeholderTextColor={Colors.textLight}
                 value={code}
-                onChangeText={setCode}
-                keyboardType="number-pad"
-                maxLength={6}
+                onChangeText={(t) => setCode(t.toUpperCase())}
+                keyboardType="default"
+                autoCapitalize="characters"
+                maxLength={10}
               />
             </View>
           </View>
 
-          <Pressable
-            style={({ pressed }) => [
-              styles.trackButton,
-              pressed && styles.trackButtonPressed,
-              !code.trim() && styles.trackButtonDisabled,
-            ]}
-            onPress={handleTrack}
-            disabled={!code.trim()}
-          >
-            <Text style={styles.trackButtonText}>Track Order</Text>
-          </Pressable>
+          {(() => {
+            const isValid = code.trim().length > 0 && /^[A-Z0-9]+$/.test(code.trim());
+            return (
+              <Pressable
+                style={({ pressed }) => [
+                  styles.trackButton,
+                  pressed && styles.trackButtonPressed,
+                  !isValid && styles.trackButtonDisabled,
+                ]}
+                onPress={handleTrack}
+                disabled={!isValid}
+              >
+                <Text style={styles.trackButtonText}>Track Order</Text>
+              </Pressable>
+            );
+          })()}
+          
         </View>
 
         <View style={styles.illustration}>
