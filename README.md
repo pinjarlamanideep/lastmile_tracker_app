@@ -77,6 +77,46 @@ MONGO_URI=<your_mongodb_connection_string>
 JWT_SECRET=<your_secret_key>
 ```
 
+### 5. Update frontend API URL (important for device testing)
+
+When running the frontend on a physical phone (Expo Go) or on emulators, you must point the frontend to your PC's backend address.
+
+- Edit `constants/api.ts` and set `API_URL` to the correct address for your environment. Examples:
+
+  - Physical device on same Wi‑Fi as your PC:
+    ```ts
+    export const API_URL = 'http://<your-pc-lan-ip>:5000'; // e.g. http://10.35.87.47:5000
+    ```
+
+  - Android emulator (default Android emulator):
+    ```ts
+    export const API_URL = 'http://10.0.2.2:5000';
+    ```
+
+  - iOS simulator or web on same machine:
+    ```ts
+    export const API_URL = 'http://localhost:5000';
+    ```
+
+- After changing `constants/api.ts`, restart the Expo dev server (clear cache if needed):
+  ```bash
+  npx expo start -c
+  ```
+
+If your device can't reach the backend, check your PC firewall settings and ensure port 5000 is open for your private network.
+
+#### Auto-detect your PC IP (convenience)
+
+There's a helper script that detects your machine's LAN IPv4 and updates `constants/api.ts` automatically. Run it before starting the app on a device:
+
+```bash
+npm run set-api-url
+# or to override port:
+npm run set-api-url -- 4000
+```
+
+This writes the detected URL into `constants/api.ts` so the app on your phone can connect to the backend without manual edits.
+
 ---
 
 ## 🧠 Future Enhancements
